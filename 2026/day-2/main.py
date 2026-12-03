@@ -47,17 +47,34 @@ distance_map: dict[str, int] = {
     "vv": 6,
 }
 
-route = "r" + final_route
+def split(route_str: str):
+    add_start: str = "r" + route_str
+    singles: list[str] = [add_start[i] for i in range(len(add_start))]
+    return singles
 
-tuples: list[str] = [route[i] + route[i + 1] for i in range(len(route) - 1)]
 
-# string_to_dist = [dist for ]
+def basic_tuple(split_str):
+    tuples = [split_str[i] + split_str[i + 1] for i in range(len(split_str) - 1)]
+    return tuples
 
-string_to_dist = []
-total_dist: int = 0
-for i in tuples:
-    # string_to_dist.append(distance_map.get(i))
-    total_dist = total_dist + distance_map[i]
+
+def calc_dist(tuples):
+    total_dist: int = 0
+    for i in tuples:
+        total_dist = total_dist + distance_map[i]
+    return total_dist
+
+
+def first_star(route_str):
+    return calc_dist(basic_tuple(split(route_str)))
+
+
+# Checking
+assert first_star(example_1) == 11
+assert first_star(example_2) == 30
+assert first_star(example_3) == 35
+assert first_star(final_route) == 3895
+
 
 # longest rearanging
 # We need to eagerly pick the biggest distance remaining
