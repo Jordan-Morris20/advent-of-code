@@ -6,7 +6,7 @@ counts = input.to_series().value_counts().sort("count", descending=True)
 
 print(counts)
 
-count_list = pl.Series(counts.select('column_0')).to_list()
+count_list = pl.Series(counts.select("column_0")).to_list()
 top_3 = count_list[:3]
 print(top_3)
 
