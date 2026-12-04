@@ -91,20 +91,57 @@ assert first_star(final_route) == 3895
 # longest rearanging
 # We need to eagerly pick the biggest distance remaining
 # Start at position 1, and search for the corresponding max distance available
-# Add that single str to list 2, and pop from list 1
+# Add that single char to string 2, and remove from string 1
 # repeat
+# split and then calc_dist
 
-example_1 = "rybryb"  # rvvvbg
-example_2 = "vrvbvg"
+example_1 = "rybryb"  # rrbbyy
+example_2 = "vrvbvg"  # rvvvbg
 example_3 = "groovyyoyo"
 example_4 = "roygbvroygbvroygbv"
 
-input_string = example_1
-for i in input_string:
-    matching = {key: value for key, value in distance_map.items() if key[0] == i}
+# Reorder the route by repeatedly choosing the best available next step
+# 1. look at final character in output_string, if empty just take [0]
+# 2. match to best
+# 3. remove best from remaining_str, add to output_string
+
+
+def reorder(input_string, output_string, remaining_string):
+    while remaining_string:
+        # Initial condition
+        if output_string == "":
+            output_string += input_string[0]
+            remaining_string = input_string[1:]
+            continue
+
+        matching = {
+            key: value
+            for key, value in distance_map.items()
+            if key[0] == output_string[-1]
+        }
+        feasable_set = {
+            key: value for key, value in matching.items() if key[1] in remaining_string
+        }
+        best_dist = max(feasable_set.values())
+        best_key = next(
+            key for key, value in feasable_set.items() if value == best_dist
+        )
+        output_string += best_key[1]
+        remaining_string = remaining_string.replace(best_key[1], "", 1)
+
+    return output_string
+
+
+def second_star(route):
+    reordered_route = reorder("r" + route, "", "r" + route)
+    distance = first_star(reordered_route[1:])
+    return distance
+
 
 # Checking part 2
 assert second_star(example_1) == 32
 assert second_star(example_2) == 33
 assert second_star(example_3) == 55
 assert second_star(example_4) == 103
+
+second_star(final_route)
